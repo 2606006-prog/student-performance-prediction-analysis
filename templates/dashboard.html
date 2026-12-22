@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Performance Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="topbar"><div><p class="eyebrow">ACADEMIC INSIGHTS</p><h1>Student Performance Analytics</h1><p class="subtitle">A simple dashboard for marks, attendance and indicative performance categories.</p></div><span class="badge">Prototype</span></header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="alerts">{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+  <section class="toolbar"><div><label for="student-select">Selected student</label><select id="student-select" onchange="window.location='/?student_id='+this.value">{% for student in students %}<option value="{{ student.student_id }}" {% if selected and selected.student_id == student.student_id %}selected{% endif %}>{{ student.student_name }} ({{ student.student_id }})</option>{% endfor %}</select></div><div class="privacy-note">Use synthetic or authorised records only.</div></section>
+  {% if selected %}
+  <section class="profile"><div><h2>{{ selected.student_name }}</h2><p>{{ selected.student_id }} · {{ selected.department }} · Year {{ selected.academic_year }}</p></div><div class="category {{ summary.category|lower|replace(' ', '-') }}">{{ summary.category }}</div></section>
+  <section class="cards"><div class="card"><span>Total marks</span><strong>{{ summary.total|round(2) }}</strong><small>out of {{ summary.records|length * 100 }}</small></div><div class="card"><span>Average</span><strong>{{ summary.average }}%</strong><small>across subjects</small></div><div class="card"><span>Attendance</span><strong>{{ summary.attendance }}%</strong><small>average attendance</small></div><div class="card"><span>Prediction</span><strong>{{ summary.category }}</strong><small>indicative only</small></div></section>
+  <section class="grid"><div class="panel chart-panel"><div class="panel-heading"><h3>Subject-wise marks</h3><span>Current record</span></div><canvas id="marksChart"></canvas></div><div class="panel"><div class="panel-heading"><h3>Update performance</h3><span>0–100 range</span></div><form method="post" action="{{ url_for('add_performance') }}"><input type="hidden" name="student_id" value="{{ selected.student_id }}">{% for subject in subjects %}<label>{{ subject }}<input type="number" name="{{ subject }}" min="0" max="100" step="0.1" value="{{ summary.records[loop.index0].marks if summary.records|length > loop.index0 else '' }}" required></label>{% endfor %}<label>Attendance %<input type="number" name="attendance" min="0" max="100" step="0.1" value="{{ summary.attendance }}" required></label><button type="submit">Save performance</button></form></div></section>
+  {% endif %}
+  <section class="panel add-student"><div class="panel-heading"><h3>Add a student</h3><span>Stored locally in SQLite</span></div><form class="student-form" method="post" action="{{ url_for('add_student') }}"><input name="student_id" placeholder="Student ID" required><input name="student_name" placeholder="Student name" required><input name="department" placeholder="Department" required><input name="academic_year" placeholder="Academic year" required><button type="submit">Add student</button></form></section>
+  <p class="disclaimer">Disclaimer: The category shown by this prototype is an indicative summary based on marks and attendance. It must not be used as the sole basis for academic decisions.</p>
+</main>
+{% if selected %}<script>new Chart(document.getElementById('marksChart'), {type:'bar', data:{labels:{{ summary.records|map(attribute='subject')|list|tojson }}, datasets:[{label:'Marks', data:{{ summary.records|map(attribute='marks')|list|tojson }}, backgroundColor:'#5b5bd6', borderRadius:8}]}, options:{responsive:true, scales:{y:{beginAtZero:true,max:100,grid:{color:'#e8e8f0'}},x:{grid:{display:false}}}, plugins:{legend:{display:false}}}});</script>{% endif %}
+</body></html>

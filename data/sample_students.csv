@@ -1,0 +1,4 @@
+student_id,student_name,department,academic_year,mathematics,science,english,computer_science,social_science,attendance
+STU001,Aarav Kumar,AI & Data Science,2026,82,76,88,91,79,88
+STU002,Diya Raj,AI & Data Science,2026,68,74,70,72,65,78
+STU003,Kavin S,Computer Science,2026,55,62,58,64,60,68
